@@ -1,0 +1,11 @@
+500138|1|208001402|1|Gopferdori|Christian|07/09/1981|1|Männlich|1|Ledig||CH|Schweiz||D|Deutsch|001|Herr||004|römisch-katholisch|||||||0|0|2|RKB|STRH|Stationär ST Reha|08/12/2026|||||010|Krankheit|100|Erwachsene kantonal|NR7|NR7|STK1|Stock 1|||102|1|0|20|Halbprivat|50|Stationär halbprivat KVG|10|KVG|1605|||||||||||||||0|||||||0000|||||||||2||||||||102.|||||||||||||||||||0|0|0|0|0000|0
+500138|1|208001402|R|STFR|Stationär DRG FR|||FR|Stationär Frühreha|FR|Frühreha|STK1|Stock 1|102|1||||09/12/2026|0000||0000||0000||0||0000||102.|no||||||||
+500138|1|208001402|L|PAT|Patient|Y|Y|001|Herr|Gopferdori Christian||Hauptstrasse 10||5444|00|Künten|AG|CH||||||||1||||CHE|||||||||||
+500138|1|208001402|M|ZUW|Zuweiser|200001|Suva Region Ost Service Center|Suva Region Ost|Service Center|003|Firma/Institution|Postfach||6009||Luzern|LU|CH|+41 58 411 12 14||||med.reports@suva.ch||7601003000078||206|Zuweiser Suva||1|||Suva|Suva|||||||
+500138|1|208001402|M|BEH|Behandelnder Arzt|80002327|Gaetani Maria|Gaetani|Maria|002|Frau|Mutschellenstrasse 2||5454||Bellikon|AG|CH|+41564855399|||+41 56 485 51 11|Mary.Gaetani@rehabellikon.ch|E703619||A0002327|100|Leistungserbringer||2||45194|MA|MA|||||||
+500138|1|208001402|M|HAU|Hausarzt|200226|Doktorzentrum Mutschellen|Doktorzentrum Mutschellen||003|Firma/Institution|Corneliastrasse 6||8965||Berikon|AG|CH|+41 56 633 03 03||||info.dzm@hin.ch|M123019|7601000637338||200|Zuweiser Arztpraxis / Hausarzt||3|||Arzt|Arzt|||||||
+500138|1|208001402|M|KA|Kaderarzt|80004119|Milovanovic Milica|Milovanovic|Milica|002|Frau|Mutschellenstrasse 2||5454||Bellikon|AG|CH|+41564855411|||+41 56 485 51 11|Milica.Milovanovic@rehabellikon.ch|E703619||A0004119|100|Leistungserbringer||4||46222|MA|MA|||||||
+500138|1|208001402|G|1|1|N|400001|Agrisano UVG||Laurstrasse 10||5201|00|Brugg AG||CH|||||SPA|Patient stationär|||0|7601003101362|||+41564617111|||||20|MTK mit Kogu|||
+500138|1|208001402|P||Chauffeur|Transporteur
+500138|1|208001402|S|||no||||||||||||||
+500138|1|208001402|4||08/12/2026|16:42:12|OPALE||||||||

@@ -1,8 +1,8 @@
 # Beispiel für mapping.map
 
 BESCH_BESONDERHEITEN=Testsystem vorhanden: Ja
-BESCH_LOGIK_ORCHESTRA=In Feld 1_44 Fall Code muss der Inhalt des Feldes 1_114 Statistikzone 7 Code geliefert werden. In Feld 1_45 Fall Bezeichnung muss der Inhalt von 1_115 Statistikzone 7 Bezeichnung geliefert werden.
-#BESCH_LOGIK_UMSYSTEM=
+BESCH_LOGIK_ORCHESTRA=In Feld 1_44 Fall Code muss der Inhalt des Feldes 1_114 Statistikzone 7 Code geliefert werden. In Feld 1_45 Fall Bezeichnung muss der Inhalt von 1_115 Statistikzone 7 Bezeichnung geliefert werden. Im expopa10-Patfall-File können Aerzte vom Typ MA (Mitarbeiter) geliefert werden. Dort werden zwei Nummern aus Opale geliefert. Die Aerztenummer von Opale und die A-Nummer als Aliasnamen. Bei der A-Nummer kann ein A oder E geliefert werden, dieses soll zu einem 8 bzw. 9 umgewandelt werden, weil Ines nur mit numerischen Werten umgehen kann. Beispiel: A0047444 -> 80047444. Ins Feld Bett wird der Wert aus dem Feld Zimmer kopiert -> Zimmer.Bett. Diese Logik passiert auch bei den Bewegungen.  
+BESCH_LOGIK_UMSYSTEM=Bei stationären Fällen wird aus Opale das Feld Einheit als Station nach Ines übermittelt. Bei ambulanten Fällen wird aus Opale das Feld Abteilung als Station nach Ines übermittelt. Zusätzlich wird in beiden Fällen die Ines-Abteilung aus Opale als Abteilung nach Ines übermittelt.
 BESCH_ANPASSUNG=
 reader[0]
 
@@ -26,3 +26,12 @@ reader[0]
 
 1_114 = Abteilung INES Key
 1_115 = Abteilung INES Bezeichnung
+
+P_6 = Beruf1
+P_7 = Beruf2
+
+P_8 = SUVA-PID
+
+
+
+S_6 = TCPOS/Badgenummer

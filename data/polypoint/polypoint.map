@@ -1,9 +1,9 @@
 # Beispiel für mapping.map
 
 BESCH_BESONDERHEITEN=Testsystem vorhanden: Nein, Zivilstand: 1 verheirated, 2 verwitwet. Patientenart: 0001 = Privat, 0002 = halbprivat, 0003 = allgemein
-BESCH_LOGIK_ORCHESTRA= Prüfe, ob im Feld PV1.44 ein Eintrittsdatum ist, wenn ja, nehme dieses als Aufnahmedatum. Ansonsten, prüfe ob im Feld PV2.8 ein Datum vorhanden ist und nehme dieses als Aufnahmedatum. Wenn in PV2_9 "Expected Sicharge Date Time" oder PV1_45 "Discharge Date/Time" im HL7 von Opale,  dann muss dieses ins Polypoint.dat in Feld 25 Entlassungsdatum eingefügt werden. Wenn beide Daten im HL7 von Opale ausgefüllt sind, dann hat PV1-45 Priorität. A31 Event soll nie übermittelt werden. In Pv2.9 die Zeit jeweils mit 08:00 überschreiben. In Pv1.45 die Zeit jeweils mit 08:00 überschreiben.
-BESCH_LOGIK_UMSYSTEM=
-BESCH_ANPASSUNG= Das Ueberschreiben der Uhrzeit auf 08.00 darf nur passieren, wenn das Austrittsdatum nicht geich Eintrittsdatum ist (also nicht am gleichen Tag).
+BESCH_LOGIK_ORCHESTRA= Prüfe, ob im Feld PV1.44 ein Eintrittsdatum ist, wenn ja, nehme dieses als Aufnahmedatum. Ansonsten, prüfe ob im Feld PV2.8 ein Datum vorhanden ist und nehme dieses als Aufnahmedatum. Wenn in PV2_9 "Expected Sicharge Date Time" oder PV1_45 "Discharge Date/Time" im HL7 von Opale,  dann muss dieses ins Polypoint.dat in Feld 25 Entlassungsdatum eingefügt werden. Wenn beide Daten im HL7 von Opale ausgefüllt sind, dann hat PV1-45 Priorität. A31 Event soll nie übermittelt werden. In Pv2.9 die Zeit jeweils mit 08:00 überschreiben. In Pv1.45 die Zeit jeweils mit 08:00 überschreiben. Das Ueberschreiben der Uhrzeit auf 08.00 darf nur passieren, wenn das Austrittsdatum nicht geich Eintrittsdatum ist (also nicht am gleichen Tag).
+BESCH_LOGIK_UMSYSTEM=Es gibt eine Logik in Polypoint, welche auf Abteilung (Fach. OE) prüft und wenn korrekte Abteilung, dann erscheint der Fall in der Reservationsliste
+BESCH_ANPASSUNG=
 reader[0]
 
 # Format: Feld-ID=Beschreibung
@@ -22,7 +22,7 @@ Feld 5=PID
 Feld 6=
 Feld 7=FID
 Feld 8=
-Feld 9=I = stationär, O = ambulant
+Feld 9=Eintrittsstatus: I = stationär, O = ambulant, S = Storno
 Feld 10=Name
 Feld 11=Vorname
 Feld 12=Geburtsdatum
@@ -40,15 +40,15 @@ Feld 23=Patientenart
 Feld 24=Zimmer
 Feld 25=Entlassungsdatum
 Feld 26=Entlassungszeit
-Feld 27=
-Feld 28=
-Feld 29=Geburtsname
+Feld 27=Beruf
+Feld 28=Geburtsname
+Feld 29=Telefon
 Feld 30=
 Feld 31=
-Feld 32=Telefonnummer
+Feld 32=Einweisegrund
 Feld 33=
-Feld 34=
-Feld 35=
+Feld 34=Eintrittsart
+Feld 35=Austrittsart
 Feld 36=
 Feld 37=
 Feld 38=
@@ -60,20 +60,20 @@ Feld 43=Nationalität
 Feld 44=Zivilstand
 Feld 45=
 Feld 46=AHV-Nummer
-Feld 47=
-Feld 48=
-Feld 49=
-Feld 50=
-Feld 51=
-Feld 52=
-Feld 53=
-Feld 54=
-Feld 55=Status
+Feld 47=Besonderheiten_Patient
+Feld 48=Bemerkung1Patient
+Feld 49=Bemerkung2Patient
+Feld 50=Bemerkung3Patient
+Feld 51=Tarifcode
+Feld 52=Patiententyp
+Feld 53=Aufenthaltsart
+Feld 54=Unterbringung
+Feld 55=Notfall
 Feld 56=
 Feld 57=
 Feld 58=
-Feld 59=
-Feld 60=
+Feld 59=BesonderheitenFall
+Feld 60=Austrittsgrund
 Feld 61=
 Feld 62=
 Feld 63=
@@ -91,6 +91,6 @@ Feld 74=
 Feld 75=
 Feld 76=Verständigungssprache
 Feld 77=Muttersprache
-Feld 78=Status
+Feld 78=Status (I = Ist, P = Plan, W = Warteliste)
 
 

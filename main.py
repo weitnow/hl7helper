@@ -12,6 +12,13 @@ from openpyxl.utils import get_column_letter
 from hl7apy.parser import parse_message
 from hl7apy.exceptions import HL7apyException
 
+try:
+    from openpyxl.cell.rich_text import CellRichText, TextBlock
+    from openpyxl.cell.text import InlineFont
+    HAS_RICH_TEXT = True
+except ImportError:
+    HAS_RICH_TEXT = False
+
 # Pruefen, ob Pillow installiert ist (wird für Screenshots/Bilder in openpyxl benötigt)
 try:
     import PIL
@@ -33,6 +40,11 @@ OVERVIEW_SHEET_NAME = 'Logik-Übersicht'
 
 # Maximale Anzahl aufbewahrter Sicherheitskopien von manual.xlsx
 MAX_BACKUPS = 2
+
+# Sortierung der Datei-Spalten im Excel:
+# 'filename' = nach Dateiname (Standard)
+# 'msh_7'    = bei .hl7-Dateien nach MSH_7 (Nachrichten-Zeitstempel), sonst nach Dateiname
+FILE_SORT_MODE = 'msh_7'
 
 # Standard-Reihenfolge der HL7-Segmente für die Sortierung
 STANDARD_SEGMENT_ORDER = [
@@ -63,6 +75,90 @@ COMPONENT_NAMES = {
 
 # Felder, die bei HL7-Dateien immer angezeigt werden (auch wenn leer) und hervorgehoben sind
 ALWAYS_SHOW_FIELDS = list(COMPONENT_NAMES.keys())   # PV1_3.1 ... PV1_3.7
+
+# HL7 v2 Trigger-Event-Bedeutungen für MSH_9.2 (HL7 Tabelle 0003)
+HL7_EVENT_DESCRIPTIONS = {
+    'A01': 'Admit/Visit Notification',
+    'A02': 'Patient Transfer',
+    'A03': 'Discharge/End Visit',
+    'A04': 'Register a Patient',
+    'A05': 'Pre-Admit a Patient',
+    'A06': 'Change an Outpatient to an Inpatient',
+    'A07': 'Change an Inpatient to an Outpatient',
+    'A08': 'Update Patient Information',
+    'A09': 'Patient Departing - Tracking',
+    'A10': 'Patient Arriving - Tracking',
+    'A11': 'Cancel Admit/Visit Notification',
+    'A12': 'Cancel Transfer',
+    'A13': 'Cancel Discharge/End Visit',
+    'A14': 'Pending Admit',
+    'A15': 'Pending Transfer',
+    'A16': 'Pending Discharge',
+    'A17': 'Swap Patients',
+    'A18': 'Merge Patient Information',
+    'A19': 'Patient Query',
+    'A20': 'Bed Status Update',
+    'A21': 'Patient Goes on a Leave of Absence',
+    'A22': 'Patient Returns from a Leave of Absence',
+    'A23': 'Delete a Patient Record',
+    'A24': 'Link Patient Information',
+    'A25': 'Cancel Pending Discharge',
+    'A26': 'Cancel Pending Transfer',
+    'A27': 'Cancel Pending Admit',
+    'A28': 'Add Person Information',
+    'A29': 'Delete Person Information',
+    'A30': 'Merge Person Information',
+    'A31': 'Update Person Information',
+    'A32': 'Cancel Patient Arriving - Tracking',
+    'A33': 'Cancel Patient Departing - Tracking',
+    'A34': 'Merge Patient Information - Patient ID Only',
+    'A35': 'Merge Patient Information - Account Number Only',
+    'A36': 'Merge Patient Information - Patient ID & Account Number',
+    'A37': 'Unlink Patient Information',
+    'A38': 'Cancel Pre-Admit',
+    'A39': 'Merge Person - Patient ID',
+    'A40': 'Merge Patient - Patient Identifier List',
+    'A41': 'Merge Account - Patient Account Number',
+    'A42': 'Merge Visit - Visit Number',
+    'A43': 'Move Patient Information - Patient Identifier List',
+    'A44': 'Move Account Information - Patient Account Number',
+    'A45': 'Move Visit Information - Visit Number',
+    'A46': 'Change Patient ID',
+    'A47': 'Change Patient Identifier List',
+    'A48': 'Change Alternate Patient ID',
+    'A49': 'Change Patient Account Number',
+    'A50': 'Change Visit Number',
+    'A51': 'Change Alternate Visit ID',
+    'A52': 'Cancel Leave of Absence for a Patient',
+    'A53': 'Cancel Patient Returns from a Leave of Absence',
+    'A54': 'Change Attending Doctor',
+    'A55': 'Cancel Change Attending Doctor',
+    'A60': 'Update Allergy Information',
+    'A61': 'Change Consulting Doctor',
+    'A62': 'Cancel Change Consulting Doctor',
+    'O01': 'Order Message',
+    'O02': 'Order Response',
+    'O11': 'Pharmacy/Treatment Order',
+    'O17': 'Pharmacy/Treatment Give',
+    'O21': 'Laboratory Order',
+    'P01': 'Add Patient Accounts',
+    'P03': 'Post Detail Financial Transaction',
+    'P05': 'Update Account',
+    'P06': 'End Account',
+    'R01': 'Unsolicited Transmission of an Observation Message',
+    'S12': 'Notification of New Appointment Booking',
+    'S13': 'Notification of Appointment Rescheduling',
+    'S14': 'Notification of Appointment Modification',
+    'S15': 'Notification of Appointment Cancellation',
+    'S17': 'Notification of Appointment Deletion',
+    'T02': 'Original Document Notification and Content',
+    'T04': 'Document Status Change Notification and Content',
+    'T08': 'Document Edit Notification and Content',
+    'T11': 'Document Cancel Notification',
+}
+
+# Farbe für die Erklärung hinter dem HL7-Eventcode in MSH_9.2 (ARGB-Hex)
+HL7_EVENT_DESC_COLOR = "FF2E75B6"
 
 
 # ==========================================
@@ -1009,9 +1105,42 @@ def read_raw_file_content(file_path):
 # EXCEL BEFÜLLUNG (DYNAMISCHE SHEETS)
 # ==========================================
 
-def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7_global_mapping=None):
+def get_hl7_msh7_sort_key(p_data, col_label):
+    """Sortier-Schlüssel für HL7-Dateien anhand von MSH_7 (Nachrichten-Zeitstempel).
+    Dateien ohne MSH_7 werden hinten eingereiht; bei Gleichstand gilt der Dateiname."""
+    raw_msh7 = p_data.get('MSH_7', {}).get('value', '')
+    msh7 = raw_msh7.split('^', 1)[0].strip() if raw_msh7 else ''
+    return (0 if msh7 else 1, msh7, col_label.swapcase())
+
+
+def format_hl7_timestamp(raw_value):
+    """Formatiert einen HL7-Zeitstempel (z. B. MSH_7 = 20261212143548) lesbar:
+    '12.12.2026, 14:35 Uhr 48 Sek'. Gibt None zurück, wenn das Format ungültig ist."""
+    ts = raw_value.split('^', 1)[0].strip() if raw_value else ''
+    m = re.match(r'^(\d{8})(\d{2})?(\d{2})?(\d{2})?', ts)
+    if not m:
+        return None
+    date_part, hh, mi, ss = m.groups()
+    try:
+        year = int(date_part[0:4])
+        month = int(date_part[4:6])
+        day = int(date_part[6:8])
+        if hh is not None and mi is not None and ss is not None:
+            dt = datetime(year, month, day, int(hh), int(mi), int(ss))
+            return f"{dt:%d.%m.%Y}, {dt:%H:%M} Uhr {dt:%S} Sek"
+        if hh is not None and mi is not None:
+            dt = datetime(year, month, day, int(hh), int(mi))
+            return f"{dt:%d.%m.%Y}, {dt:%H:%M} Uhr"
+        dt = datetime(year, month, day)
+        return f"{dt:%d.%m.%Y}"
+    except ValueError:
+        return None
+
+
+def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7_global_mapping=None,
+                     file_sort_mode=None):
     """Befüllt ein Excel-Tabellenblatt mit Metadaten, Dateidaten und Rohcode."""
-    parsed_columns = []
+    parsed_entries = []
     all_fields_set = set()
     has_hl7 = False
     has_opa = False
@@ -1032,13 +1161,13 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
                 p_data = extract_hl7_fields(fp)
                 has_hl7 = True
                 raw_content = read_raw_file_content(fp)
-                parsed_columns.append((base_name, p_data, raw_content))
+                parsed_entries.append((base_name, p_data, raw_content, True))
                 all_fields_set.update(p_data.keys())
             elif ext == '.opa':
                 p_data = extract_opa_fields(fp)
                 has_opa = True
                 raw_content = read_raw_file_content(fp)
-                parsed_columns.append((base_name, p_data, raw_content))
+                parsed_entries.append((base_name, p_data, raw_content, False))
                 all_fields_set.update(p_data.keys())
             else:
                 rows_data = extract_text_fields(fp, max_row_index=reader_max_index)
@@ -1046,18 +1175,31 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
                     continue
                 if len(rows_data) == 1:
                     raw_content = read_raw_file_content(fp)
-                    parsed_columns.append((base_name, rows_data[0], raw_content))
+                    parsed_entries.append((base_name, rows_data[0], raw_content, False))
                     all_fields_set.update(rows_data[0].keys())
                 else:
                     for row_no, row_data in enumerate(rows_data, start=1):
                         col_label = f"{base_name} (Zeile {row_no})"
-                        parsed_columns.append((col_label, row_data, ""))
+                        parsed_entries.append((col_label, row_data, "", False))
                         all_fields_set.update(row_data.keys())
         except Exception as e:
             print(f"Fehler beim Einlesen von '{fp}': {e}")
 
-    if not parsed_columns:
+    if not parsed_entries:
         return
+
+    sort_mode = (FILE_SORT_MODE if file_sort_mode is None else file_sort_mode).strip().lower()
+    if sort_mode == 'msh_7' and has_hl7:
+        def column_sort_key(item):
+            orig_idx, (col_label, p_data, _raw, is_hl7_col) = item
+            if is_hl7_col:
+                has_missing, msh7, name_key = get_hl7_msh7_sort_key(p_data, col_label)
+                return (0, has_missing, msh7, name_key, orig_idx)
+            return (1, 0, '', '', orig_idx)
+
+        parsed_entries = [entry for _, entry in sorted(enumerate(parsed_entries), key=column_sort_key)]
+
+    parsed_columns = parsed_entries
 
     field_descriptions, meta_info = build_combined_mapping(
         global_mapping, hl7_global_mapping, local_mapping, uses_hl7=has_hl7
@@ -1088,6 +1230,8 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
     font_remark_col   = Font(name="Calibri", size=10, italic=True, color="333333")
     font_data         = Font(name="Calibri", size=10)
     font_raw_code     = Font(name="Consolas", size=9, color="1F2937")
+    inline_font_code  = InlineFont(rFont="Calibri", sz=10, color="FF000000") if HAS_RICH_TEXT else None
+    inline_font_desc  = InlineFont(rFont="Calibri", sz=10, color=HL7_EVENT_DESC_COLOR, i=True) if HAS_RICH_TEXT else None
 
     font_meta_label   = Font(name="Calibri", size=10, bold=True, color="1F4E79")
     font_meta_val     = Font(name="Calibri", size=10, italic=True, color="1F2937")
@@ -1165,7 +1309,7 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
     for c in range(1, 5):
         ws.cell(row=header_row, column=c).alignment = Alignment(horizontal="center", vertical="center")
 
-    for file_idx, (col_label, _, _) in enumerate(parsed_columns, start=5):
+    for file_idx, (col_label, _, _, _) in enumerate(parsed_columns, start=5):
         c = ws.cell(row=header_row, column=file_idx, value=col_label)
         c.font = font_file_header
         c.fill = fill_file_header
@@ -1180,7 +1324,7 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
         last_data_row = row_idx
 
         seg_name, long_name = "", ""
-        for _, p_data, _ in parsed_columns:
+        for _, p_data, _, _ in parsed_columns:
             if f_id in p_data:
                 seg_name = p_data[f_id]['segment']
                 long_name = p_data[f_id]['long_name']
@@ -1213,9 +1357,24 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
         c_remark.font, c_remark.fill = font_remark_col, (fill_always if is_always else fill_remark_col)
         c_remark.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
 
-        for file_idx, (_, p_data, _) in enumerate(parsed_columns, start=5):
+        for file_idx, (_, p_data, _, is_hl7_col) in enumerate(parsed_columns, start=5):
             val = p_data.get(f_id, {}).get('value', '')
-            cell = ws.cell(row=row_idx, column=file_idx, value=val)
+            cell_value = val
+            if is_hl7_col and val:
+                annotation = None
+                if f_id == 'MSH_9.2':
+                    annotation = HL7_EVENT_DESCRIPTIONS.get(val.strip().upper())
+                elif f_id == 'MSH_7':
+                    annotation = format_hl7_timestamp(val)
+                if annotation:
+                    if HAS_RICH_TEXT:
+                        cell_value = CellRichText(
+                            TextBlock(inline_font_code, val),
+                            TextBlock(inline_font_desc, f" ({annotation})"),
+                        )
+                    else:
+                        cell_value = f"{val} ({annotation})"
+            cell = ws.cell(row=row_idx, column=file_idx, value=cell_value)
             cell.font = font_data
             cell.alignment = Alignment(horizontal="left", vertical="center")
             cell.border = thin_border
@@ -1239,14 +1398,14 @@ def write_data_sheet(ws, file_paths, mapping_file=None, global_mapping=None, hl7
         cell_m.fill = fill_raw_header
         cell_m.border = thin_border
 
-    for file_idx, (_, _, raw_content) in enumerate(parsed_columns, start=5):
+    for file_idx, (_, _, raw_content, _) in enumerate(parsed_columns, start=5):
         cell_raw = ws.cell(row=raw_row, column=file_idx, value=raw_content)
         cell_raw.font = font_raw_code
         cell_raw.fill = fill_raw_cell
         cell_raw.border = thin_border
         cell_raw.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
 
-    max_lines = max([len(raw.splitlines()) for _, _, raw in parsed_columns] + [1])
+    max_lines = max([len(raw.splitlines()) for _, _, raw, _ in parsed_columns] + [1])
     ws.row_dimensions[raw_row].height = max(30, min(max_lines * 15, 300))
 
     # 8. Spaltenbreiten anpassen

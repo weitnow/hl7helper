@@ -1,0 +1,19 @@
+500089|2|208001100|1|Minikus|Mikko|02/02/1980|1|Männlich|1|Ledig||CH|Schweiz||D|Deutsch|001|Herr||001|Unbekannt||001|Deutsch||||0|0|2|RKB|STRH|Stationär ST Reha|07/12/2026|2|Angemeldet, geplant|1|Zuhause|021|BU - Berufsunfall|200|Erwachsene MTK (IV/MV/UV)|AR1A|AR1A|STK1|Stock 1|||104|1|0|10|Allgemein|41|Stationär allgemein MTK|20|UVG|1505|3|Arzt (Spital, HA, Vers./IV)|||||||||||||0|||||||0000|||||||||2||||||||104.|||||||||||||||||||0|0|0|0|0000|0
+500089|2|208001100|R|STRH|Stationär ST Reha|021|BU - Berufsunfall|MSKAR|Stationär MSK AR|MSK|MSK|||0|0|10|Allgemein||11/01/2027|0000||0000||0000||0||0000|||no||||||||
+500089|2|208001100|2|8|08/12/2026|0001|MSKAR|Stationär MSK AR|MSK|MSK|104|STK1|Stock 1|1|0|10|Allgemein|41|Stationär allgemein MTK|20|UVG|200|Erwachsene MTK (IV/MV/UV)|100420|N|N|||||||104.|0|0|0|||||||
+500089|2|208001100|L|PAT|Patient|Y|Y|001|Herr|Minikus Mikko||Bachserstrasse 20||8164|00|Bachs|ZH|CH|||mikko.minikus@bluewin.ch||Coop im Bahnhof|Baden||1|+41798855446|||CHE|||||||||||
+500089|2|208001100|L|02|Angehöriger 2|N|N|001|Herr|Minikus Marko||Bachserstrasse 20||8164|00|Bachs|ZH|CH|||marko.minikus@bluewin.ch|||||2|+41791111111|026|Vater|CHE|||||||||||
+500089|2|208001100|L|01|Angehöriger 1|N|N|002|Frau|Minikus Minna||Bachserstrasse 20||8174|00|Stadel|ZH|CH|||minna.minikus@bluewin.ch|||||3|+41792222222|027||CHE|||||||||||
+500089|2|208001100|M|ZUW|Zuweiser|200082|Luzerner Kantonsspital Klinik für Plastische Chirurgie und Handchirurgie|Luzerner Kantonsspital|Klinik für Plastische Chirurgie und Handchirurgie|003|Firma/Institution|Kantonsspital 37||6004||Luzern|LU|CH|+41 41 205 48 44|||+41 41 205 11 11|Hand-plastisch@luks.ch|X067503|7601002126694||201|Zuweiser Spital||1|||LUKS|LUKS|||||||
+500089|2|208001100|M|HAU|Hausarzt|200289|Pilatus Praxis AG|Pilatus Praxis AG||003|Firma/Institution|Hallwilerweg 2||6003||Luzern|LU|CH|+41 41 227 81 81||||info@pilatuspraxis.ch|X056803|7601002097321||200|Zuweiser Arztpraxis / Hausarzt||2|||Arzt|Arzt|||||||
+500089|2|208001100|M|BEH|Behandelnder Arzt|80014467|Spichtinger Andrea|Spichtinger|Andrea|002|Frau|Mutschellenstrasse 2||5454||Bellikon|AG|CH|+41564855039|||+41 56 485 51 11|Andrea.Spichtinger@rehabellikon.ch|E703619|7601000777881|A0014467|100|Leistungserbringer||3||66463|MA|MA|||||||
+500089|2|208001100|M|BEH|Behandelnder Arzt|80036681|De la Cruz Lopez Jorge Luis|De la Cruz Lopez|Jorge Luis|001|Herr|Mutschellenstrasse 2||5454||Bellikon|AG|CH|+41564855047|||+41 56 485 51 11|jorgeluis.delacruzlopez@rehabellikon.ch|E703619|7601002916196|A0036681|100|Leistungserbringer||4||98097|MA|MA|||||||
+500089|2|208001100|M|KA|Kaderarzt|80023177|Hollo Lorand|Hollo|Lorand|001|Herr|Mutschellenstrasse 2||5454||Bellikon|AG|CH|+41564855387|||+41 56 485 51 11|lorand.hollo@rehabellikon.ch|E703619|7601007461905|A0023177|100|Leistungserbringer||5||95073|MA|MA|||||||
+500089|2|208001100|G|1|1|N|400000|Agrisano Krankenkasse||Laurstrasse 10||5201|00|Brugg AG||CH|778899654||10|Allgemein|SPA|Patient stationär|||45646889641697946697|7601003000436|||+41564617111|||||10|Krankenkassen mit Kogu|||
+500089|2|208001100|G|2|1|N|400010|CONCORDIA||Bundesplatz 15|Postfach|6002|02|Luzern||CH|778971||20|Halbprivat|SPA|Patient stationär|||0|7601003001099|||+41412280111|||||10|Krankenkassen mit Kogu|||
+500089|2|208001100|G|2|2|N|400012|CSS Versicherung||Tribschenstrasse 21|Postfach 2568|6002|02|Luzern||CH|111155||||SPA|Patient stationär|||78979797987987987979|7601003001082|||+41844277777|||||10|Krankenkassen mit Kogu|||
+500089|2|208001100|!|1|Aufnahmesperre|Hat sich beim letzten Aufenthalt sich nicht an der Hausordnung gehalten - eine erneute Aufnahme ist gesondert zu prüfen.||||||||||||
+500089|2|208001100|!|2|Meldung Hygiene|VRE - Problemkeim||||||||||||
+500089|2|208001100|!|3|Schlechter Zahler|Hat beim letzten amb. OST-Besuch seine Spezialschuhe nicht bezahlt.||||||||||||
+500089|2|208001100|P||Lehrer|Lehrer|1
+500089|2|208001100|4||08/12/2026|16:11:01|OPALE||||||||

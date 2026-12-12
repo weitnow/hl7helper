@@ -18,7 +18,7 @@ reader[0]
 # Feld 2=Kundenname
 # Feld 3=Erstellungsdatum
 
-PV1_2 = I=stationaer,O=ambulant
+PV1_2 = Inhalt Feld Eintrittstyp
 PV2_41.3 = Spitalspezifisches Feld
 
 
