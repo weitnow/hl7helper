@@ -2,10 +2,11 @@
 ## Felder werden nur übernommen, wenn für das Feld nicht bereits ein Eintrag im systemspezifischen *.map-File existiert.
 
 BESCH_BESONDERHEITEN=
-BESCH_LOGIK_ORCHESTRA=Wenn A05 Event (Voraufnahme) und pv2.8 (geplantes Aufnahmedatum) und pv2.9 (geplantes Entlassungsdatum) identisch sind, soll pv2.9 (gepantes Entlassungsdatum) geleert werden
+BESCH_LOGIK_ORCHESTRA=Wenn A05 Event (Voraufnahme) und pv2.8 (geplantes Aufnahmedatum) und pv2.9 (geplantes Entlassungsdatum) identisch sind, soll pv2.9 (gepantes Entlassungsdatum) geleert werden. Bei Opale ADT^A08 mit PV1-12="yes": PV1-3.2="", PV1-3.3="", PV1-44="40000101000000", PV1-45="40000101000500", PV2-8="", PV2-9="" setzen; in POLYPOINT zusätzlich Feld 9 (Eintrittsstatus) = "S".
 BESCH_LOGIK_UMSYSTEM=
 BESCH_ANPASSUNG=
 
+PV1_12 = Bei inaktiver Reservation kommt hier ein "yes"
 
 
 PV1_44 = Aufnahmedatum und -uhrzeit

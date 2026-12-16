@@ -1,7 +1,0 @@
-500109|1|208001220|1|Mclain|John|01/01/1980|1|Männlich|1|Ledig||CH|Schweiz||D|Deutsch|001|Herr||003|ev.-ref./protestant.||004|Französisch||||0|0|2|RKB|STRH|Stationär ST Reha|30/11/2026|2|Angemeldet, geplant|1|Zuhause|021|BU - Berufsunfall|200|Erwachsene MTK (IV/MV/UV)|OHR3A|OHR3A|STK1|Stock 1|||110|3|0|20|Halbprivat|51|Stationär halbprivat MTK|20|UVG|1513|1|Selbst, Angehörige|||||||||||||0|||||||0000|||||||||1||||||||110.|7567380413477||||||||||||||||||0|0|0|0|0000|0
-500109|1|208001220|L|PAT|Patient|Y|Y|001|Herr|Mclain John||Hauptstrasse 10a||5444|00|Künten|AG|CH|+41311223245||mclain@gmail.com||Muster|5454 Bellikon||1|+41788203212|||CHE|||||||||||
-500109|1|208001220|M|ZUW|Zuweiser|200000|Suva Region Mitte Service Center|Suva Region Mitte|Service Center|003|Firma/Institution|Postfach||6009||Luzern|LU|CH|+41 58 411 12 13||||med.reports@suva.ch||7601003000078||206|Zuweiser Suva||1|||Suva|Suva|||||||
-500109|1|208001220|G|1|1|N|400003|Aquilana Versicherungen||Bruggerstrasse 46|Postfach|5401|00|Baden||CH|||||SPA|Patient stationär|||0|7601003000184|||+41562034444|||||10|Krankenkassen mit Kogu|||
-500109|1|208001220|P||Schauspieler|Soldat|3000001234
-500109|1|208001220|S||12444|no||||||||||||||
-500109|1|208001220|4||30/11/2026|15:16:03|OPALE||||||||
