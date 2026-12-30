@@ -18,19 +18,33 @@ reader[0]
 # Feld 2=Kundenname
 # Feld 3=Erstellungsdatum
 
-1_31 = 0/1 Geplant/Anmeldung, 2 Aktiv
+1_31 = 1=Reservation,2=Eintritt,3=Austritt
 1_44 = Ines Abteilung Key
 1_45 = Ines Abteilung Bezeichnung
 1_46 = Ines Station Key
 1_47 = Ines Station Bezeichnung
 
+1_90 = 1=Erstellung,2=Mutation,3=Annulation(gelöscht),4=Fallzusammenführung
+
 1_114 = Abteilung INES Key
 1_115 = Abteilung INES Bezeichnung
+
+2_8 = Ines Abteilung Key
+2_9 = Ines Abteilung Bezeichnung
+2_10 = Ines Station Key
+2_11 = Ines Station Bezeichnung
+2_32 = Hier liefern wir den Verlegungscode (z.B. 01 für Zimmerwechsel)
+
+2[2]_8 = Ines Abteilung Key
+2[2]_9 = Ines Abteilung Bezeichnung
+2[2]_10 = Ines Station Key
+2[2]_11 = Ines Station Bezeichnung
+
 
 P_6 = Beruf1
 P_7 = Beruf2
 
-P_8 = SUVA-PID
+P_10 = SUVA-PID
 
 
 
