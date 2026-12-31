@@ -3,6 +3,7 @@ import re
 import csv
 import math
 import shutil
+import tempfile
 import openpyxl
 import sys
 import subprocess
@@ -742,6 +743,28 @@ def looks_like_opa(first_line):
             and parts[1].strip().isdigit())
 
 
+def detect_extension_from_text(text):
+    """Erkennt anhand des Rohtextes, ob es sich um hl7, opa, dat oder txt handelt. None, wenn unklar."""
+    if not text:
+        return None
+
+    # BOM, Leerraum und MLLP-Startzeichen (\x0b) vorne entfernen
+    cleaned = text.lstrip('\x0b\ufeff \t\r\n')
+
+    if cleaned.startswith('MSH|'):
+        return '.hl7'
+
+    first_line = next((l for l in cleaned.splitlines() if l.strip()), '')
+    if not first_line:
+        return None
+    if looks_like_opa(first_line):
+        return '.opa'
+    pipes, semis = first_line.count('|'), first_line.count(';')
+    if pipes == 0 and semis == 0:
+        return None
+    return '.dat' if pipes > semis else '.txt'
+
+
 def detect_extension(file_path):
     """Erkennt anhand des Inhalts, ob eine Datei hl7, opa, dat oder txt war. None, wenn unklar."""
     with open(file_path, 'rb') as f:
@@ -752,19 +775,194 @@ def detect_extension(file_path):
     else:
         text = data.decode('utf-8-sig', errors='ignore')
 
-    # BOM, Leerraum und MLLP-Startzeichen (\x0b) vorne entfernen
-    text = text.lstrip('\x0b\ufeff \t\r\n')
+    return detect_extension_from_text(text)
 
-    if text.startswith('MSH|'):
-        return '.hl7'
 
-    first_line = next((l for l in text.splitlines() if l.strip()), '')
-    if looks_like_opa(first_line):
-        return '.opa'
-    pipes, semis = first_line.count('|'), first_line.count(';')
-    if pipes == 0 and semis == 0:
+def list_available_systems(import_dir="data"):
+    """Liefert alle System-Unterordner in import_dir (sortiert)."""
+    if not os.path.isdir(import_dir):
+        return []
+    return sorted(
+        (d for d in os.listdir(import_dir) if os.path.isdir(os.path.join(import_dir, d))),
+        key=lambda d: d.swapcase()
+    )
+
+
+def find_system_mapping_file(system_name, import_dir="data"):
+    """Findet die erste systemspezifische .map/.mapping-Datei für einen Systemordner."""
+    if not system_name:
         return None
-    return '.dat' if pipes > semis else '.txt'
+    sys_dir = os.path.join(import_dir, system_name)
+    if not os.path.isdir(sys_dir):
+        return None
+    global_map_names_lower = {GLOBAL_MAPPING_NAME.lower(), GLOBAL_HL7_MAPPING_NAME.lower()}
+    for f in sorted(os.listdir(sys_dir), key=lambda n: n.swapcase()):
+        if f.lower().endswith(MAPPING_EXTENSIONS) and f.lower() not in global_map_names_lower:
+            return os.path.join(sys_dir, f)
+    return None
+
+
+def load_global_mappings(import_dir="data"):
+    """Lädt globale Mapping-Dateien (maptoall.map und maptoall_hl7.map)."""
+    base_dir = os.path.dirname(os.path.abspath(import_dir))
+    global_map_candidates = [
+        os.path.join(import_dir, GLOBAL_MAPPING_NAME),
+        os.path.join(base_dir, GLOBAL_MAPPING_NAME),
+        GLOBAL_MAPPING_NAME,
+    ]
+    global_map_path = next((p for p in global_map_candidates if os.path.isfile(p)), None)
+    global_mapping = extract_mapping_descriptions(global_map_path) if global_map_path else ({}, {})
+
+    hl7_global_map_candidates = [
+        os.path.join(import_dir, GLOBAL_HL7_MAPPING_NAME),
+        os.path.join(base_dir, GLOBAL_HL7_MAPPING_NAME),
+        GLOBAL_HL7_MAPPING_NAME,
+    ]
+    hl7_global_map_path = next((p for p in hl7_global_map_candidates if os.path.isfile(p)), None)
+    hl7_global_mapping = extract_mapping_descriptions(hl7_global_map_path) if hl7_global_map_path else ({}, {})
+
+    return global_mapping, hl7_global_mapping, global_map_path, hl7_global_map_path
+
+
+def detect_system_from_text(text, ext=None, import_dir="data"):
+    """Erkennt anhand des Inhalts, zu welchem System (Ordner unter data/) der Text gehört.
+    Gibt (system_name, reason, candidates) zurück."""
+    if not text or not text.strip():
+        return None, "Kein Text eingegeben", []
+
+    cleaned = text.lstrip('\x0b\ufeff \t\r\n').rstrip('\x1c\r\n ')
+    if ext is None:
+        ext = detect_extension_from_text(cleaned)
+    if ext is None:
+        return None, "Dateiformat nicht erkannt", []
+
+    first_line = next((l for l in cleaned.splitlines() if l.strip()), '')
+
+    if ext == '.hl7':
+        parts = first_line.split('|')
+        msh4 = parts[3].strip() if len(parts) > 3 else ''
+        msh5 = parts[4].strip() if len(parts) > 4 else ''
+        msh6 = parts[5].strip() if len(parts) > 5 else ''
+        msh4_l, msh5_l, msh6_l = msh4.lower(), msh5.lower(), msh6.lower()
+
+        if msh4_l == 'ibicare':
+            return 'ibicare', f"HL7 MSH_4='{msh4}'", ['ibicare']
+        if msh5_l == 'iengine' or msh6_l == 'cdms':
+            return 'cdms', f"HL7 MSH_5='{msh5}', MSH_6='{msh6}'", ['cdms']
+        if msh5_l == 'scanengine' or msh6_l == 'tsc':
+            return 'checkact', f"HL7 MSH_5='{msh5}', MSH_6='{msh6}'", ['checkact']
+        if msh5_l == 'lis' or msh6_l == 'lis':
+            return 'dglab', f"HL7 MSH_5='{msh5}'", ['dglab']
+        if msh5_l == 'iddiacos':
+            return 'diacos', f"HL7 MSH_5='{msh5}'", ['diacos']
+        if msh5_l == 'emrgateway':
+            return 'ekg', f"HL7 MSH_5='{msh5}'", ['ekg']
+        if msh5_l == 'orch':
+            return 'opal_exp_no_orchestr', f"HL7 MSH_5='{msh5}'", ['opal_exp_no_orchestr']
+        if msh5_l == 'he-orgacard' or 'orgacard' in msh6_l:
+            return 'orgacard', f"HL7 MSH_5='{msh5}'", ['orgacard']
+        if msh5_l == 'rehaorb':
+            return 'rehatis', f"HL7 MSH_5='{msh5}'", ['rehatis']
+        if msh5_l == 'he-tcpos' or 'tcpos' in msh6_l:
+            return 'tcpos', f"HL7 MSH_5='{msh5}'", ['tcpos']
+
+        return None, f"Unbekannter HL7-Header (MSH_4='{msh4}', MSH_5='{msh5}', MSH_6='{msh6}')", []
+
+    if ext == '.opa':
+        return 'ines', "EXPOPA10 / OPA-Format", ['ines']
+
+    if ext == '.dat':
+        col_count = len(next(csv.reader([first_line], delimiter='|'), []))
+        return 'polypoint', f"DAT (Pipe-getrennt, {col_count} Felder)", ['polypoint']
+
+    if ext == '.txt':
+        row0 = next(csv.reader([first_line], delimiter=';'), [])
+        col_count = len(row0)
+        f1 = row0[0].strip() if col_count > 0 else ''
+        f2 = row0[1].strip() if col_count > 1 else ''
+
+        if col_count == 15 or (13 <= col_count <= 17 and re.match(r'^A\d{2}$', f1, re.IGNORECASE)):
+            return 'interflex', f"TXT ({col_count} Felder, Event='{f1}')", ['interflex']
+
+        if 54 <= col_count <= 58 and re.match(r'^\d{12}$', f2):
+            return 'catalog-ibicare', f"TXT Katalog ({col_count} Felder, Datum YYYYMMDDHHMM)", ['catalog-ibicare']
+
+        if 54 <= col_count <= 58 and re.match(r'^\d{2}/\d{2}/\d{4}$', f2):
+            return 'catalog-ines', f"TXT Katalog ({col_count} Felder, Datum DD/MM/YYYY)", ['catalog-ines']
+
+        if col_count == 54:
+            return (
+                'doctor-ines',
+                "TXT medopale (54 Felder; alternativ: ines_instanzen)",
+                ['doctor-ines', 'ines_instanzen'],
+            )
+        if col_count == 55:
+            return (
+                'ines_instanzen',
+                "TXT medopale (55 Felder; alternativ: doctor-ines)",
+                ['ines_instanzen', 'doctor-ines'],
+            )
+        if f1.upper() == 'RKB' and col_count >= 40:
+            return (
+                'doctor-ines',
+                f"TXT medopale ({col_count} Felder, Start='RKB')",
+                ['doctor-ines', 'ines_instanzen'],
+            )
+
+        return None, f"Unbekanntes TXT-Format ({col_count} Felder)", []
+
+    return None, f"Format '{ext}' keinem System zugeordnet", []
+
+
+def open_pasted_text_in_excel(text, system_name=None, ext=None, import_dir="data",
+                              output_path=None, auto_open=True):
+    """Erzeugt aus eingefügtem Text (HL7, OPA, DAT, TXT) eine temporäre Excel-Datei
+    mit dem erkannten/gewählten System-Mapping und öffnet sie in Excel.
+    Gibt (excel_path, system_name, ext, mapping_file) zurück."""
+    cleaned = (text or '').lstrip('\x0b\ufeff').rstrip('\x1c').strip()
+    if not cleaned:
+        raise ValueError("Kein Text zum Verarbeiten vorhanden.")
+
+    if ext is None:
+        ext = detect_extension_from_text(cleaned)
+    if ext is None:
+        raise ValueError("Dateiformat konnte nicht erkannt werden (erwartet: HL7, OPA, DAT oder TXT).")
+
+    if system_name is None:
+        system_name, _, _ = detect_system_from_text(cleaned, ext=ext, import_dir=import_dir)
+
+    mapping_file = find_system_mapping_file(system_name, import_dir=import_dir) if system_name else None
+    global_mapping, hl7_global_mapping, _, _ = load_global_mappings(import_dir=import_dir)
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_sys = re.sub(r'[^A-Za-z0-9_-]+', '_', system_name or ext.lstrip('.'))
+    data_filename = f"{safe_sys}_{stamp}{ext}"
+
+    if output_path is None:
+        output_path = os.path.join(tempfile.gettempdir(), f"hl7_helper_{safe_sys}_{stamp}.xlsx")
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = clean_sheet_title(system_name or ext.lstrip('.').upper())
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_data_path = os.path.join(tmp_dir, data_filename)
+        with open(tmp_data_path, 'w', encoding='utf-8') as f:
+            f.write(cleaned)
+
+        write_data_sheet(
+            ws,
+            [tmp_data_path],
+            mapping_file=mapping_file,
+            global_mapping=global_mapping,
+            hl7_global_mapping=hl7_global_mapping,
+        )
+
+    wb.save(output_path)
+    if auto_open:
+        open_file(output_path)
+
+    return output_path, system_name, ext, mapping_file
 
 
 def copy_testfiles(target_dir, source_dir=TESTFILE_DIR):
@@ -1789,6 +1987,10 @@ def run_import(import_dir="data", output_excel_path="vergleich_transponiert.xlsx
 
 
 if __name__ == "__main__":
-    # Optional: Unterordnername als Argument, z. B.  python hl7_vergleich.py MeinOrdner
-    folder = sys.argv[1] if len(sys.argv) > 1 else None
-    run_import("data", "vergleich_transponiert.xlsx", target_folder=folder)
+    # Optional: --paste öffnet das Popup-Fenster; sonst Unterordnername als Argument, z. B. python main.py MeinOrdner
+    if len(sys.argv) > 1 and sys.argv[1].lower() in ('--paste', '-p', 'paste'):
+        from paste_viewer import launch_paste_viewer
+        launch_paste_viewer()
+    else:
+        folder = sys.argv[1] if len(sys.argv) > 1 else None
+        run_import("data", "vergleich_transponiert.xlsx", target_folder=folder)
